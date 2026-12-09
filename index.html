@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Narrative Rotation Tracker — Solana | CoinGecko Long Tail Hackathon</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/vendor/chart.umd.min.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Narrative Rotation Tracker</h1>
+    <p class="subtitle">Rotasi narasi &amp; sektor Solana, week-on-week &middot; CoinGecko Long Tail Hackathon (Superteam &times; Solana)</p>
+  </div>
+  <div class="top-actions">
+    <span id="dataStamp" class="stamp">Memuat data&hellip;</span>
+    <button id="refreshBtn" type="button">Refresh data</button>
+  </div>
+</header>
+
+<main>
+  <div id="errorBox" class="error hidden" role="alert"></div>
+
+  <section class="card" id="rotationSection">
+    <h2>1 &middot; Pangsa pasar sektor (week-on-week)</h2>
+    <p class="note">Pangsa dihitung dari jumlah market cap 8 sektor yang dipantau. Kolom "24 jam lalu" adalah
+    nilai tersirat dari <code>market_cap_change_24h</code> API (<em>market_cap / (1 + chg/100)</em>) — bukan angka
+    karangan. Histori mingguan penuh terbentuk dari snapshot lokal yang tersimpan di browser ini
+    (lihat grafik "Histori snapshot"). <span class="badge-sol">Solana-native</span> = kategori khusus Solana;
+    sisanya narasi cross-chain yang dipantau karena token Solana menonjol di dalamnya.
+    Data by CoinGecko.</p>
+    <div class="charts">
+      <div class="chart-wrap"><canvas id="shareChart" height="280"></canvas></div>
+      <div class="chart-wrap"><canvas id="historyChart" height="280"></canvas></div>
+    </div>
+    <div id="chartFallback" class="hidden"></div>
+    <table id="sectorTable">
+      <thead><tr>
+        <th>Sektor</th><th>Market cap (USD)</th><th>Pangsa kini</th>
+        <th>Pangsa 24j lalu</th><th>&Delta; pangsa (pp)</th><th>24j %</th><th>Volume 24j (USD)</th>
+      </tr></thead>
+      <tbody><tr><td colspan="7">Memuat&hellip;</td></tr></tbody>
+    </table>
+    <p class="attr">Data by CoinGecko &middot; <code>GET /api/v3/coins/categories</code></p>
+  </section>
+
+  <section class="card" id="weeklyNoteSection">
+    <h2>2 &middot; Catatan mingguan otomatis</h2>
+    <p class="note">Dibangkitkan rule-based dari data di atas — bukan teks generik. Angka mengikuti snapshot terakhir.</p>
+    <div id="weeklyNote"><p>Memuat&hellip;</p></div>
+    <p class="attr">Data by CoinGecko</p>
+  </section>
+
+  <section class="card" id="onchainSection">
+    <h2>3 &middot; Onchain Solana — pool terbaru &amp; trending</h2>
+    <p class="note">Pool Solana terbaru (maks. 40 pool; tanpa key tidak stabil sejak 9 Des 2026,
+    disarankan via proxy + Demo key) dan 20 pool trending.
+    <code>dex_id</code> dipakai sebagai proksi launchpad (mis. <code>pump-fun</code>). Data by CoinGecko.</p>
+    <div class="onchain-grid">
+      <div>
+        <h3>Pool terbaru <span id="newPoolsCount" class="count"></span></h3>
+        <table id="newPoolsTable">
+          <thead><tr><th>Pool</th><th>Dibuat (UTC)</th><th>DEX</th><th>FDV (USD)</th><th>Vol 24j (USD)</th></tr></thead>
+          <tbody><tr><td colspan="5">Memuat&hellip;</td></tr></tbody>
+        </table>
+        <p class="attr">Data by CoinGecko &middot; <code>GET /api/v3/onchain/networks/solana/new_pools</code></p>
+      </div>
+      <div>
+        <h3>Trending pools <span id="trendCount" class="count"></span></h3>
+        <table id="trendTable">
+          <thead><tr><th>Pool</th><th>Dibuat (UTC)</th><th>DEX</th><th>Vol 24j (USD)</th><th>Tx 24j</th></tr></thead>
+          <tbody><tr><td colspan="5">Memuat&hellip;</td></tr></tbody>
+        </table>
+        <p class="attr">Data by CoinGecko &middot; <code>GET /api/v3/onchain/networks/solana/trending_pools</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="survivalSection">
+    <h2>4 &middot; Launchpad Survival Study — kohort jujur</h2>
+    <p class="note">Setiap pool terbaru dicatat saat pertama terlihat ("lahir"), lalu dicek ulang
+    likuiditasnya: "masih hidup" = reserve &ge; $1.000 dan volume 24j &gt; 0.
+    Kohort dihitung dari kunjungan browser ini — <strong>bukan hari ke-7/ke-30</strong>:
+    klaim itu butuh 7–30 hari data dan hackathon baru berjalan seminggu, jadi umur
+    dilabel apa adanya (&lt;1 jam, 1–24 jam, &gt;24 jam). Cek ulang paling andal via
+    Demo key + proxy; tanpa key bagian ini bisa gagal dan menampilkan alasannya,
+    bukan angka karangan.
+    Data by CoinGecko.</p>
+    <div id="survivalContent"><p>Memuat&hellip;</p></div>
+    <p class="attr">Data by CoinGecko &middot; <code>GET /api/v3/onchain/networks/solana/pools/{address}</code></p>
+  </section>
+</main>
+
+<footer>
+  <p>Data by CoinGecko &middot; Dibangun untuk CoinGecko Long Tail Hackathon (Superteam &times; Solana), 1–15 Des 2026.
+  Demo API key dipakai server-side via proxy (tidak pernah di frontend). Semua angka dari API CoinGecko langsung; bila API gagal, halaman menampilkan error — bukan angka karangan.</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/coingecko.js"></script>
+<script src="js/rotation.js"></script>
+<script src="js/onchain.js"></script>
+<script src="js/modules/survival.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Render Blueprint — Narrative Rotation Tracker (CoinGecko Long Tail Hackathon)
+#
+# Deploy (butuh repo GitHub publik dulu — lihat README bagian Deploy):
+#   1. Render dashboard > New > Blueprint > hubungkan repo narrative-rotation-tracker.
+#   2. Blueprint ini membuat 2 service FREE:
+#        - narrative-rotation-proxy (web service Node): proxy Demo key.
+#        - narrative-rotation-tracker (static site): frontend.
+#   3. WAJIB setelah deploy: isi CG_DEMO_KEY di dashboard Render
+#      (service proxy > Environment). Key TIDAK ADA di file ini / repo.
+#      Tanpa key, proxy tetap jalan mode publik — tapi new_pools & detail pool
+#      tanpa key TIDAK STABIL sejak 9 Des 2026 (kadang 401).
+#
+# Catatan URL proxy: frontend memanggil proxy langsung di
+# https://narrative-rotation-proxy.onrender.com/api (lihat js/config.js PROXY_URL,
+# CORS sudah dibuka proxy). Bila Render menambahkan akhiran pada nama service
+# (nama sudah dipakai), sesuaikan PROXY_URL di js/config.js dengan URL sebenarnya.
+#
+# Catatan free plan: web service tidur setelah 15 menit tanpa traffic dan butuh
+# ~1 menit bangun. Frontend mendeteksi proxy tiap load; bila probe pertama gagal
+# (proxy tidur), app fallback direct tanpa key — tekan Refresh data setelah
+# proxy bangun dan probe diulang (lihat js/coingecko.js resetBase).
+services:
+  - type: web
+    name: narrative-rotation-proxy
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: CG_DEMO_KEY
+        sync: false
+      - key: NODE_VERSION
+        value: "20"
+  - type: web
+    name: narrative-rotation-tracker
+    runtime: static
+    plan: free
+    buildCommand: echo "static site, no build step"
+    staticPublishPath: .

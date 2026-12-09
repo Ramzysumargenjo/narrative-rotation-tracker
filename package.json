@@ -1,0 +1,1 @@
+{"description":"Proxy CoinGecko Demo API untuk Narrative Rotation Tracker (CoinGecko Long Tail Hackathon). Zero dependency.","engines":{"node":">=18"},"main":"server/proxy.js","name":"narrative-rotation-tracker-proxy","private":true,"scripts":{"start":"node server/proxy.js"},"version":"1.0.0"}
